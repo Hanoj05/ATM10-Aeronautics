@@ -24,6 +24,7 @@ index.html per Doppelklick öffnen. Läuft offline im Browser.
 
 - Map: alle Gebäude in 3D. Klick auf ein Gebäude öffnet seine Ansicht.
 - Gebäude: das Blockmodell mit Schnitt-Regler. Hover zeigt Blockname und Position.
+- Wabenhaus und ME-Gebäude: „Entwurf einblenden“ zeigt die geplante Dekoration.
 
 Erzeugt aus dem Repo mit tools/baue-ansicht-zip.py.
 three.js steht unter MIT-Lizenz, siehe vendor/three-LICENSE.txt.
@@ -44,6 +45,9 @@ def daten():
             ordner = REPO / g["ordner"]
             geb = lies_json(ordner / "gebaeude.json")
             eintrag["masse"] = geb.get("masse")
+            entwurf = (geb.get("dateien") or {}).get("entwurf")
+            if entwurf:
+                eintrag["entwurf"] = lies_json(ordner / entwurf)
             datei = (geb.get("dateien") or {}).get("modell", "modell.json")
             if datei and (ordner / datei).exists():
                 m = lies_json(ordner / datei)

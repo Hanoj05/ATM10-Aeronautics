@@ -1,5 +1,7 @@
 # Hauptgebäude
 
+Vier kupfergerahmte Portale führen durch den Ring. Über jedem Tor fällt Licht durch ein Oberlicht. Acht Kirschgärten unterbrechen die dunkle Solarfläche, und entlang der Dachkanten wechseln sich Hecken und Sea Lanterns ab.
+
 Flacher Glasring nach dem Vorbild des Apple Park: 149 Blöcke Durchmesser, vier Etagen, an jeder Decke ein weißes Band, oben ein dünnes weißes Dach mit Solarfläche. Innen ein Park mit Hügeln, Obstbäumen, geschwungenen Wegen und Teich; darüber schwebt der Draconic Evolution Energy Core in einem weißen Ring auf vier Säulen. Steht dort, wo vorher Haus West und Haus Ost standen, nah am Wabenhaus. Ein Tor zeigt aufs Foyer des Wabenhauses, dazwischen liegt die Bienenallee mit Sechseck-Blumenbeeten. Zum ME-Gebäude führt eine Wasserallee mit zwei Wasserrinnen und Baumreihen.
 
 | Datei | Inhalt |

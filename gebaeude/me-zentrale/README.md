@@ -1,5 +1,7 @@
 # ME-Gebäude
 
+**Entwurf einblenden** zeigt in der 3D-Ansicht die geplanten blauen Lichtlinien und Quarzstreifen an den Fassaden, vier Leuchtringe und eine Dachantenne. Die Ergänzungen liegen in [entwurf.json](entwurf.json) getrennt vom importierten Modell.
+
 Zentrale des AE2-Hauptsystems: ein ME Controller als Säule in der Mitte, vier Drive-Bänke mit je 16 ME Extended Drives in den Ecken, oben ein ME Wireless Hub.
 
 | Datei | Inhalt |

@@ -48,8 +48,8 @@ ABSCHNITTE = [
     ("boden", "Boden auf Höhe 65", "Die ganze Ebene auf Höhe 65: Erdgeschossboden im Gebäude, Wasserbecken im Atrium, Gras, Kreisweg und Lichtpunkte des Pentakels, Eingang, Weg bis zum Kreis und die Elevator im EG."),
     ("eg", "Erdgeschoss", "Glaswände, Eckstützen, Atriumwand mit Durchgängen und Deckenlichter im EG."),
     ("og", "Obergeschoss", "Decke über dem EG mit Ritualböden, lila Glaswände, Verzauberungstisch mit Regalring, Elevator im OG und Deckenlichter."),
-    ("dach", "Dach und Atrium-Turm", "Dachplatte mit den Amethyst-Linien, Atriumwand über dem Dach, Galerie und Glaskuppel."),
-    ("gaerten", "Gärten", "Archwood-Bäume, Allium und Lichtsäulen am Weg außerhalb des Gebäudes."),
+    ("dach", "Dach und Atrium-Turm", "Stern aus Tiefenschiefer mit Amethystkanten, fünf Oberlichtern und Türmchen, Galerie und Glaskuppel mit Kupferrippen."),
+    ("gaerten", "Gärten", "Spitzbogenportal, Archwood-Bäume, Allium und Lichtsäulen am Weg außerhalb des Gebäudes."),
 ]
 
 

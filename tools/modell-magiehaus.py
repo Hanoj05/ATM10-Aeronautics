@@ -73,6 +73,7 @@ BLOECKE = [
     ("l_green", "ars_nouveau:green_archwood_leaves", "Green Archwood Leaves", "#4f8a3c", False, False),
     ("flower", "minecraft:allium", "Allium", "#b565e0", False, True),
     ("elev", "elevatorid:elevator_purple", "Elevator (Purple)", "#7a3fbf", False, False),
+    ("kupfer", "minecraft:waxed_cut_copper", "Waxed Cut Copper", "#c87550", False, False),
     # Platzhalter: nur Markierungen, keine echten Blöcke
     ("p_p2p", "platzhalter:p2p_einspeisung", "Platz: ME P2P Tunnels aus dem ME-Gebäude, Verteilung zu den Flügeln", "#2fb0a0", False, False),
     ("p_kabel", "platzhalter:kabelweg", "Kabelweg (ME Cable unter der Decke)", "#5ad1c2", False, True),
@@ -196,6 +197,54 @@ def scheibe(i, u0, r, y, m, rand=None):
             setze(x, y, z, rand)
 
 
+def sternwarte():
+    """Fünf Dachlaternen, Spitzbogenfenster und ein Stern aus Tiefenschiefer."""
+    laenge = math.dist(ECKEN[0], ECKEN[1])
+    for x, z, d, drin, rd in FELD:
+        if not drin or d <= ATRIUM_R:
+            continue
+        u, v = lokal(x, z, fluegel_von(x, z))
+        # Über jedem Ritualsaal sitzt ein rautenförmiges Oberlicht mit Kupferfassung.
+        raute = abs(u - RITUAL_R) * 0.75 + abs(v)
+        if raute < 7:
+            m = "kupfer" if raute >= 5.8 else "lila"
+            if raute < 5.8 and min(abs(v), abs(u - RITUAL_R)) < 0.65:
+                m = "lantern" if raute < 1.5 else "amethyst"
+            setze(x, DACH, z, m)
+        else:
+            m = "tiles" if rd > 2.5 else "purpur" if rd > 1.3 else "quartz"
+            setze(x, DACH, z, m)
+            if 1.3 < rd <= 2.5:
+                setze(x, DACH + 1, z, "amethyst")
+            elif abs(v) < 0.7:
+                setze(x, DACH + 1, z, "kupfer")
+
+        # Fensterbögen folgen den zehn geraden Sternkanten.
+        if rd < 1.3:
+            entlang = math.sqrt(max(0, (R_SPITZE - u) ** 2 + v ** 2 - rd ** 2))
+            pfosten = abs((entlang + laenge / 6) % (laenge / 3) - laenge / 6)
+            for y in range(G + 1, DACH):
+                if y == EG_DECKE:
+                    continue
+                if pfosten < 0.85 or y >= DACH - 3 + pfosten * 0.7:
+                    setze(x, y, z, "kupfer" if y == EG_DECKE + 1 else "quartz")
+                elif y == EG_DECKE + 1:
+                    setze(x, y, z, "tiles")
+        # Runder Sockel, Laternenfenster, gestufter Helm mit leuchtender Spitze.
+        radius = math.hypot(u - 42, v)
+        if radius <= 5.4:
+            setze(x, DACH + 1, z, "kupfer" if radius > 4.2 else "tiles")
+        if radius <= 4.2:
+            for h in range(2, 7):
+                if radius > 3:
+                    setze(x, DACH + h, z, "quartz" if min(abs(u - 42), abs(v)) < 0.8 else "lila")
+                elif radius < 1:
+                    setze(x, DACH + h, z, "lantern")
+        for h, r in enumerate((5.2, 4.5, 3.6, 3, 2.2, 1.6, 1, 0.75), 7):
+            if radius <= r:
+                setze(x, DACH + h, z, "kupfer" if h in (7, 12) else "lantern" if h == 14 else "purpur")
+
+
 def baue():
     ex, ez = math.cos(math.radians(ZUM_RING)), math.sin(math.radians(ZUM_RING))
 
@@ -277,13 +326,7 @@ def baue():
         for x, z, d, drin, rd in FELD:
             if drin or rd <= 1.0:
                 setze(x, y, z, "white")
-    for x, z, d, drin, rd in FELD:
-        if not drin or d < ATRIUM_R + 1:
-            continue
-        w = (math.degrees(math.atan2(z, x)) - ZUM_RING) % 360
-        abw = abs((w - 36 + 36) % 72 - 36)
-        if d * math.radians(abw) <= 0.6 and rd > 1.5:
-            setze(x, DACH + 1, z, "amethyst")
+    sternwarte()
     # Deckenlicht
     for x, z, d, drin, rd in FELD:
         if drin and d > ATRIUM_R + 1 and rd > 2 and x % 4 == 0 and z % 4 == 0:
@@ -364,8 +407,8 @@ def baue():
             r = math.sqrt(d * d + (y - my) ** 2)
             if abs(r - rs) < 0.6:
                 w = math.degrees(math.atan2(z, x))
-                rippe = d > 2 and d * math.radians(abs((w + 18) % 36 - 18)) <= 0.5
-                setze(x, y, z, "white" if rippe or y == ATRIUM_H else "glass")
+                rippe = d * math.radians(abs((w - ZUM_RING + 18) % 36 - 18)) <= 0.75
+                setze(x, y, z, "kupfer" if rippe or y == ATRIUM_H else "glass")
     for y in (ATRIUM_H + KUPPEL_H, ATRIUM_H + KUPPEL_H + 1):
         setze(0, y, 0, "amethyst")
     # EG: Eingangshalle mit Wasserbecken
@@ -446,6 +489,18 @@ def baue():
                 for y in (G + 1, G + 2):
                     setze(x, y, z, "white")
                 setze(x, G + 3, z, "amethyst")
+    # Freistehendes Spitzbogenportal am Anfang der Allee. Unter dem Bogen
+    # bleiben die mittleren sieben Blöcke des Wegs mindestens fünf Blöcke hoch.
+    for x, z, d, drin, rd in FELD:
+        u, v = x * ex + z * ez, abs(-x * ez + z * ex)
+        if abs(u - 38) > 1.3 or v > 6:
+            continue
+        h = round(11 - v)
+        if v >= 4:
+            for y in range(G + 1, G + h):
+                setze(x, y, z, "tiles" if y == G + 1 else "quartz")
+        setze(x, G + h, z, "lantern" if v < 1 or v >= 4 else "amethyst")
+        setze(x, G + h + 1, z, "kupfer")
 
 
 def schreibe(ziel):

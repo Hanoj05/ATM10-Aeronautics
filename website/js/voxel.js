@@ -149,6 +149,13 @@
             mat: new THREE.MeshLambertMaterial({ map: TEX.atlas, alphaTest: 0.5, side: THREE.DoubleSide }) };
     } else {
       var opt = { map: TEX.atlas };
+      // Im bisherigen Atlas wurde auch das rosa Kirschlaub mit der grünen
+      // Biomfarbe multipliziert. Nur für diese Kachel die Tönung zurücknehmen.
+      var oben = TEX.daten.bloecke[p.id].up;
+      if (oben === "minecraft:block/cherry_leaves#getoent") {
+        opt.color = new THREE.Color(255 / 119, 255 / 171, 255 / 47);
+      }
+      if (oben === "minecraft:block/water_still") opt.color = new THREE.Color(0x3f76e4);
       if (k.alpha === "halb") { opt.transparent = true; opt.depthWrite = false; }   /* Stained Glass, Water */
       else if (k.alpha === "loch") opt.alphaTest = 0.5;                              /* Glass, Leaves */
       r = { geo: texturWuerfel(p.klein ? klein : wuerfel, k), mitte: p.klein ? 0.25 : 0.5, textur: true,
@@ -211,7 +218,35 @@
       }
     };
   }
-  /* Seiten ohne 3D (Übersicht, Technik, Team …) laden three.js nicht, dort bleiben die beiden leer */
+  /* Schnitt und optionaler Entwurf für die Gebäudeseite und die Offline-Ansicht.
+   * Bei späteren Importen haben vorhandene Blöcke immer Vorrang. */
+  function modellWahl(bestand, entwurf, anzeigen) {
+    var regler = document.getElementById("schnitt"), schalter = document.getElementById("entwurf");
+    var vorschau = null;
+    function wechsle() {
+      if (schalter.checked && entwurf && !vorschau) {
+        var besetzt = new Set(bestand.bloecke.map(function (b) { return b.slice(0, 3).join(","); }));
+        var zusatz = entwurf.bloecke.filter(function (b) {
+          return !besetzt.has(b.slice(0, 3).join(","));
+        }).map(function (b) {
+          return [b[0], b[1], b[2], b[3] + bestand.palette.length];
+        });
+        vorschau = { palette: bestand.palette.concat(entwurf.palette), bloecke: bestand.bloecke.concat(zusatz) };
+      }
+      var modell = schalter.checked && vorschau ? vorschau : bestand;
+      var ganz = +regler.value === +regler.max;
+      regler.max = modell.bloecke.reduce(function (y, b) { return Math.max(y, b[1]); }, 0);
+      if (ganz) regler.value = regler.max;
+      anzeigen(modell, +regler.max);
+    }
+    regler.value = regler.max;
+    schalter.checked = false;
+    schalter.parentElement.hidden = !entwurf;
+    schalter.addEventListener("change", wechsle);
+    wechsle();
+  }
+
+  /* Seiten ohne 3D laden three.js nicht. */
   var MIT_3D = typeof THREE !== "undefined";
   var WUERFEL = MIT_3D ? new THREE.BoxGeometry(1, 1, 1) : null;
   var KLEIN = MIT_3D ? new THREE.BoxGeometry(0.4, 0.5, 0.4) : null;
@@ -428,6 +463,39 @@
     g.position.set(g.userData.korrektur[0], 0, g.userData.korrektur[1]);
     return g;
   }
+  // Gebäude im Blickfeld zentrieren. Die vorderen Blöcke wirken größer als
+  // die hinteren, insbesondere beim gedrehten Wabenhaus und beim hohen ME-Turm.
+  function zeigeGebaeude(sz, halter, modell, entwurf) {
+    if (!modell.bloecke.length) return;
+    var kamera = sz.kamera, ziel = sz.steuerung.target;
+    var blick = new THREE.Vector3(0.75, 0.8, 0.95).normalize();
+    var rechts = new THREE.Vector3().crossVectors(kamera.up, blick).normalize();
+    var oben = new THREE.Vector3().crossVectors(blick, rechts);
+    var ky = Math.tan(kamera.fov * Math.PI / 360) * 0.79;
+    var kx = ky * kamera.aspect;
+    var links = -Infinity, rechtsMax = -Infinity, unten = -Infinity, obenMax = -Infinity;
+    var p = new THREE.Vector3();
+    halter.updateMatrixWorld(true);
+    function erfasse(b) {
+      p.set(b[0] + 0.5, b[1] + 0.5, b[2] + 0.5).applyMatrix4(halter.matrixWorld);
+      var x = p.dot(rechts), y = p.dot(oben), z = p.dot(blick);
+      links = Math.max(links, z * kx - x);
+      rechtsMax = Math.max(rechtsMax, z * kx + x);
+      unten = Math.max(unten, z * ky - y);
+      obenMax = Math.max(obenMax, z * ky + y);
+    }
+    modell.bloecke.forEach(erfasse);
+    // Beim Umschalten soll die Kamera ruhig bleiben, auch wenn der Turm höher wird.
+    if (entwurf) entwurf.bloecke.forEach(erfasse);
+    var distanz = Math.max((rechtsMax + links + 2) / (2 * kx), (obenMax + unten + 2) / (2 * ky));
+    ziel.copy(weltBox(halter, modell).getCenter(p));
+    ziel.addScaledVector(rechts, (rechtsMax - links) / 2 - ziel.dot(rechts));
+    ziel.addScaledVector(oben, (obenMax - unten) / 2 - ziel.dot(oben));
+    kamera.position.copy(ziel).addScaledVector(blick, distanz - ziel.dot(blick));
+    sz.steuerung.update();
+    sz.neu();
+  }
+
   /* Umrandung eines Modells in Szenen-Koordinaten (InstancedMesh liefert in three r147 keine eigene). */
   function weltBox(halter, modell) {
     var mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
@@ -771,5 +839,5 @@
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; }); }
 
-  window.Campus = { bereit: bereit, ladeJSON: ladeJSON, ladeText: ladeText, baueModell: baueModell, baueSzene: baueSzene, baueCampus: baueCampus, baueGelaende: baueGelaende, blickeAuf: blickeAuf, rahmen: rahmen, cssVar: cssVar, esc: esc, drehGruppe: drehGruppe, weltVon: weltVon, weltBox: weltBox, navi: navi, linse: linse, thema: thema, setzeThema: setzeThema, themaWahl: themaWahl, ladeGebaeude: ladeGebaeude, api: api, ich: ich, avatar: avatar };
+  window.Campus = { zeigeGebaeude: zeigeGebaeude, modellWahl: modellWahl, bereit: bereit, ladeJSON: ladeJSON, ladeText: ladeText, baueModell: baueModell, baueSzene: baueSzene, baueCampus: baueCampus, baueGelaende: baueGelaende, blickeAuf: blickeAuf, rahmen: rahmen, cssVar: cssVar, esc: esc, drehGruppe: drehGruppe, weltVon: weltVon, weltBox: weltBox, navi: navi, linse: linse, thema: thema, setzeThema: setzeThema, themaWahl: themaWahl, ladeGebaeude: ladeGebaeude, api: api, ich: ich, avatar: avatar };
 })();
