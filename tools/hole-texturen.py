@@ -396,7 +396,7 @@ def toenung(res, block_id, textur):
 
 def block_ids():
     ids = set()
-    for datei in sorted((REPO / "gebaeude").glob("*/modell.json")):
+    for datei in sorted(p for p in (REPO / "gebaeude").glob("*/*.json") if p.name in ("modell.json", "entwurf.json")):
         for p in json.loads(datei.read_text(encoding="utf-8"))["palette"]:
             ids.add(p["id"])
     return sorted(ids)
@@ -420,6 +420,10 @@ def main():
             if s not in seiten:
                 continue
             name, getoent = seiten[s]
+            if quelle == "minecraft:cherry_leaves":
+                getoent = False  # Die Textur enthält bereits die Blütenfarbe.
+            elif quelle == "minecraft:water":
+                getoent = True
             ns, p = ns_pfad(name)
             schluessel = f"{ns}:{p}" + ("#getoent" if getoent else "")
             if schluessel not in kacheln:

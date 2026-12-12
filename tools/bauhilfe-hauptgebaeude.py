@@ -39,6 +39,8 @@ spec.loader.exec_module(gen)
 
 PLATZHALTER = {"kern", "redstone", "draconium", "erwacht"}
 EIGENSCHAFTEN = {
+    "stamm": {"axis": "y"},
+    "kirsch": {"persistent": "true", "distance": "7", "waterlogged": "false"},
     "log": {"axis": "y"},
     "leaves": {"persistent": "true", "distance": "7", "waterlogged": "false"},
     "leaves2": {"persistent": "true", "distance": "7", "waterlogged": "false"},
@@ -159,7 +161,7 @@ def main():
         if a.startswith("ring-"):
             k = int(a.split("-")[1])
             name = f"Ring {k}/8 ({welt_richtung(k)})"
-            text = "Ein Achtel vom Ring über alle Etagen mit Glas, Decken, weißen Bändern, Dach, Vorplatz und Baumreihe." + (" Mit dem Tor zum Wabenhaus." if k == 1 else " Mit einem Tor." if k in (3, 5, 7) else "")
+            text = "Ein Achtel vom Ring mit Glas, Quarzpfosten, weißen Bändern, Solardach, Kirschgärten, Vorplatz und Baumreihe." + (" Mit dem Tor zum Wabenhaus." if k == 1 else " Mit einem Tor." if k in (3, 5, 7) else "")
         else:
             name, text = titel[a]
         ecke = [gen.P0[0] + mn[0], gen.P0[1] + mn[1], gen.P0[2] + mn[2]]

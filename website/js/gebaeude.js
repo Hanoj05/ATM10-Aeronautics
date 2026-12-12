@@ -14,7 +14,15 @@
   var VIEWS = ["ansicht", "konfig", "bauplan"];
 
   /* Texturen abwarten, damit das Modell gleich richtig gebaut wird */
-  Promise.all([C.ladeGebaeude(id, zweig), C.bereit]).then(function (r) {
+  function ladeMitEntwurf(d) {
+    var datei = (d.geb.dateien || {}).entwurf;
+    if (!datei) return d;
+    return C.ladeJSON(d.ordner + datei, zweig).then(function (entwurf) {
+      d.entwurf = entwurf;
+      return d;
+    }).catch(function () { return d; });
+  }
+  Promise.all([C.ladeGebaeude(id, zweig).then(ladeMitEntwurf), C.bereit]).then(function (r) {
     D = r[0];
     D.konfig.netzwerke.forEach(function (n) { (n.kanaele || []).forEach(function (k) { kanaele[k.nr] = k; }); });
     kopf();
@@ -68,11 +76,14 @@
     var sz = drei.sz = C.baueSzene($("viewport"));
     drei.halter = C.drehGruppe(D.geb.welt && D.geb.welt.drehung);
     sz.scene.add(drei.halter);
-    D.modell.bloecke.forEach(function (b) { if (b[1] > drei.maxY) drei.maxY = b[1]; });
-    var sl = $("schnitt"); sl.max = drei.maxY;
+    var sl = $("schnitt");
     sl.addEventListener("input", function () { setzeSchnitt(+sl.value); });
     $("ansichtReset").addEventListener("click", ansichtReset);
-    setzeSchnitt(Math.min(+sl.value, drei.maxY));
+    C.modellWahl(D.modell, D.entwurf, function (modell, maxY) {
+      drei.modell = modell;
+      drei.maxY = maxY;
+      setzeSchnitt(+sl.value);
+    });
     ansichtReset();
     $("loading").hidden = true;
     uebersichtPanel();
@@ -104,15 +115,17 @@
 
   function setzeSchnitt(y) {
     $("schnitt").value = y;
-    $("schnittWert").textContent = "y " + y;
-    if (drei.modellObj) drei.halter.remove(drei.modellObj.gruppe);
-    drei.modellObj = C.baueModell(D.modell, { maxY: y });
+    $("schnittWert").textContent = y >= drei.maxY ? "alles" : "y " + y;
+    if (drei.modellObj) {
+      drei.halter.remove(drei.modellObj.gruppe);
+      drei.modellObj.gruppe.children.forEach(function (mesh) { mesh.dispose(); });
+    }
+    drei.modellObj = C.baueModell(drei.modell, { maxY: y });
     drei.halter.add(drei.modellObj.gruppe);
     drei.sz.neu();
   }
   function ansichtReset() {
-    var box = C.weltBox(drei.halter, D.modell);
-    C.blickeAuf(drei.sz, [box.min.x, 0, box.min.z], [box.max.x, 8, box.max.z]);
+    C.zeigeGebaeude(drei.sz, drei.halter, D.modell, D.entwurf);
   }
 
   /* --- Treffer zuordnen --- */

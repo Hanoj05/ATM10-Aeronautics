@@ -98,19 +98,26 @@
 
     var sz = C.baueSzene($("viewport")), halter = C.drehGruppe(g.drehung), obj = null, maxY = 0;
     sz.scene.add(halter);
-    g.modell.bloecke.forEach(function (b) { if (b[1] > maxY) maxY = b[1]; });
-    var sl = $("schnitt"); sl.max = maxY; sl.value = maxY;
+    var sl = $("schnitt"), modell;
     function schnitt(y) {
-      if (obj) halter.remove(obj.gruppe);
-      obj = C.baueModell(g.modell, { maxY: y });
+      if (obj) {
+        halter.remove(obj.gruppe);
+        obj.gruppe.children.forEach(function (mesh) { mesh.dispose(); });
+      }
+      obj = C.baueModell(modell, { maxY: y });
       halter.add(obj.gruppe);
       $("schnittWert").textContent = y >= maxY ? "alles" : "y " + y;
       sz.neu();
     }
     sl.addEventListener("input", function () { schnitt(+sl.value); });
-    function reset() { var b = C.weltBox(halter, g.modell); C.blickeAuf(sz, [b.min.x, 0, b.min.z], [b.max.x, b.max.y * 0.6, b.max.z]); }
+    function reset() { C.zeigeGebaeude(sz, halter, g.modell, g.entwurf); }
     $("reset").addEventListener("click", reset);
-    schnitt(maxY); reset();
+    C.modellWahl(g.modell, g.entwurf, function (m, hoehe) {
+      modell = m;
+      maxY = hoehe;
+      schnitt(+sl.value);
+    });
+    reset();
     $("laden").hidden = true;
 
     hover(sz, function () { return obj ? obj.pickbar : []; }, function (h) {

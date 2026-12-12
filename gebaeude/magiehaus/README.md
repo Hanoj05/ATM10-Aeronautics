@@ -1,5 +1,7 @@
 # Magiehaus
 
+Ein Spitzbogen markiert den Eingang. Über jedem Flügel liegen ein rautenförmiges Oberlicht und ein kleiner Turm mit violettem Helm. Amethyst zeichnet die Sternform auf dem dunklen Dach nach. Die Kupferrippen der Kuppel greifen die Farbe der Turmsockel auf.
+
 Pentagramm im Pentakel-Kreis, westlich vom Hauptgebäude. Fünf Flügel für Ars Nouveau, Occultism, Iron's Spells, Forbidden & Arcanus und EvilCraft auf drei Ebenen: Keller mit Technik und Mobfarm, Werkstätten im EG, hohe Ritualsäle im OG. Im Atrium die Eingangshalle und darüber die Verzauberungshalle (Apothic Enchanting) unter einer Glaskuppel. Das ME kommt per P2P-Tunnel aus dem ME-Gebäude.
 
 | Datei | Inhalt |

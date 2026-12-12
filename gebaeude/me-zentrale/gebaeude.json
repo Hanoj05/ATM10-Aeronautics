@@ -46,6 +46,7 @@
   "dateien": {
     "bauplan": null,
     "modell": "modell.json",
+    "entwurf": "entwurf.json",
     "konfigDaten": "konfig.json",
     "konfig": "konfig.md",
     "schematic": "schematics/campus.nbt"

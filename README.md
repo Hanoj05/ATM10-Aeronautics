@@ -43,6 +43,14 @@ Online läuft die Seite auf unserem Server hinter der Authentik-Anmeldung (Singl
 
 Ohne Server und ohne Technik: [download/campus-ansicht.zip](download/campus-ansicht.zip) entpacken und `index.html` öffnen.
 
+### Gebäudeentwürfe ansehen
+
+[Vorschau der vier Gebäude](download/gebaeude-vorschau.jpg)
+
+Auf der Map sind Hauptgebäude und Magiehaus als Entwürfe zu sehen. Für das Wabenhaus und das ME-Gebäude zeigt die Map den letzten Import aus der Spielwelt. Öffne eines der beiden Gebäude und aktiviere in der 3D-Ansicht **Entwurf einblenden**, um die geplanten Ergänzungen zu vergleichen. Das funktioniert auch in der Offline-ZIP.
+
+Die Ergänzungen stehen separat in `entwurf.json` im jeweiligen Gebäudeordner. Die Ansicht überspringt Positionen, die im Weltmodell bereits belegt sind. Nach größeren Umbauten die Formen in [tools/modell-entwuerfe.py](tools/modell-entwuerfe.py) prüfen und die Dateien bei Bedarf mit `python3 tools/modell-entwuerfe.py` und anschließend `python3 tools/baue-ansicht-zip.py` aktualisieren.
+
 ## Neues Gebäude anlegen
 
 1. Ordner `gebaeude/vorlage` kopieren und umbenennen, zum Beispiel `gebaeude/me-zentrale`.

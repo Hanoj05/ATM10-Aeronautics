@@ -63,6 +63,9 @@ BLOECKE = [
     ("draconium", "draconicevolution:draconium_block", "Draconium Block", "#4b2f7a", False, False),
     ("erwacht", "draconicevolution:awakened_draconium_block", "Awakened Draconium Block", "#f08a24", False, False),
     ("stabilizer", "draconicevolution:energy_core_stabilizer", "Energy Core Stabilizer", "#8a4dff", False, False),
+    ("kupfer", "minecraft:waxed_cut_copper", "Waxed Cut Copper", "#c87550", False, False),
+    ("kirsch", "minecraft:cherry_leaves", "Cherry Leaves", "#edafc6", False, False),
+    ("stamm", "minecraft:cherry_log", "Cherry Log", "#552f43", False, False),
 ]
 
 V = {}
@@ -131,6 +134,62 @@ def weg_abstand(dx, dz, d, w):
 
 
 STABILIZER = []
+
+
+def ringdetails(dach):
+    """Vier verglaste Eingänge und Dachgärten im Takt der Solarfelder."""
+    for x, z, u, v, d, w in FELD:
+        if not R_INNEN - DACH_UEBERSTAND <= d <= R_AUSSEN + DACH_UEBERSTAND:
+            continue
+        quer = min(abs(u), abs(v))
+        fuge = d * math.radians(abs((w + 3.75) % 7.5 - 3.75))
+        # Schmale Quarzpfosten zwischen den Fensterfeldern, mit eingelassenem Licht.
+        if fuge < 0.65 and quer > TOR_HALB and (R_AUSSEN < d <= R_AUSSEN + 1.25 or R_INNEN - 1.25 <= d < R_INNEN):
+            for y in range(1, dach):
+                if y % ETAGE:
+                    setze(x, y, z, "lantern" if y % ETAGE == 4 else "quartz")
+
+        # Die Portale stehen vor den Fassaden. Die Durchfahrt bleibt frei.
+        if R_AUSSEN < d < R_AUSSEN + 2.8 or R_INNEN - 2.8 < d < R_INNEN:
+            if 4.5 < quer < 6.5:
+                for y in range(1, dach):
+                    setze(x, y, z, "kupfer" if quer < 5.5 else "quartz")
+            elif quer <= 4.5 and d > R_AUSSEN:
+                setze(x, ETAGE, z, "lantern" if quer < 3.5 else "kupfer")
+
+        # Lichtbänder im Solardach über den vier Torachsen.
+        if R_INNEN + 1 <= d <= R_AUSSEN - 1:
+            if quer < 5.5:
+                if quer < 4.25:
+                    setze(x, dach, z, "glass")
+                setze(x, dach + 1, z, "kupfer" if quer >= 4.25 else
+                      "quartz" if abs(d - 66) < 0.6 else "glass")
+            elif fuge <= 0.5 and (d < 60 or d > 72):
+                setze(x, dach + 1, z, "lantern")
+
+        # Zwei schmale Pflanzstreifen auf der weißen Attika.
+        if quer > 7 and (55.7 < d < 57.4 or 74.6 < d < 76.3):
+            setze(x, dach + 1, z, "lantern" if fuge < 0.65 else "leaves2")
+
+    # Acht kleine Kirschgärten zwischen den Eingängen.
+    for i in range(8):
+        a = _A + math.radians(22.5 + 45 * i)
+        bx, bz = round(CX + 66 * math.cos(a)), round(CZ + 66 * math.sin(a))
+        for ox in range(-5, 6):
+            for oz in range(-5, 6):
+                r = math.hypot(ox, oz)
+                if r <= 5.5:
+                    setze(bx + ox, dach + 1, bz + oz, "grass" if r < 4 else "quartz")
+                if 3 <= r < 4:
+                    setze(bx + ox, dach + 2, bz + oz, "leaves2")
+        for y in range(2, 6):
+            setze(bx, dach + y, bz, "stamm")
+        for ox, oz, hoehe in ((0, 0, 6), (2, 1, 5), (-2, -1, 5)):
+            for dx in range(-3, 4):
+                for dz in range(-3, 4):
+                    for dy in (-1, 0, 1):
+                        if dx * dx + dz * dz + 4 * dy * dy <= 8:
+                            V.setdefault((bx + ox + dx, dach + hoehe + dy, bz + oz + dz), "kirsch")
 
 
 def baue():
@@ -220,6 +279,8 @@ def baue():
             if q > TOR_HALB - 1:
                 for y in range(1, ETAGE):
                     setze(x, y, z, "glass")
+
+    ringdetails(dach)
 
     # --- Park: Obstbäume, nicht auf Wegen
     rz = zufallszahlen(2024)
